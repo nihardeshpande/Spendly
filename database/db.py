@@ -79,6 +79,12 @@ def close_db(e=None):
         db.close()
 
 
+def get_user_by_email(email):
+    return get_db().execute(
+        "SELECT * FROM users WHERE email = ?", (email,)
+    ).fetchone()
+
+
 def init_db():
     get_db().executescript(SCHEMA)
 
@@ -111,6 +117,16 @@ def seed_db():
         )
 
     db.commit()
+
+
+def create_user(name, email, password_hash):
+    db = get_db()
+    cur = db.execute(
+        "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+        (name, email, password_hash)
+    )
+    db.commit()
+    return cur.lastrowid
 
 
 if __name__ == "__main__":

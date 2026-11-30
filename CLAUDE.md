@@ -8,8 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 | Step | Where | Status |
 |------|-------|--------|
-| 1 Database setup | `database/db.py` | empty stub |
-| 3 Logout | `app.py:logout` | placeholder |
+| 1 Database setup | `database/db.py` | done |
+| 2 Register POST | `app.py:/register` + `database/db.py:create_user()` | done |
+| 3 Login/Logout | `app.py:/login`, `/logout` + `db.py:get_user_by_email()`, `verify_password()` | login done, logout placeholder |
 | 4 Profile | `app.py:profile` | placeholder |
 | 7–9 Expense add/edit/delete | `app.py:add_expense` / `edit_expense` / `delete_expense` | placeholder |
 
