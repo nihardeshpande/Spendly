@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from database.db import init_db, seed_db
+from database.db import create_user, init_db, seed_db
 
 EXPECTED_CATEGORIES = {"Food", "Travel", "Bills", "Shopping", "Health", "Other"}
 
@@ -115,3 +115,21 @@ def test_seed_dates_within_last_60_days(db):
     earliest, latest = db.execute("SELECT MIN(spent_on), MAX(spent_on) FROM expenses").fetchone()
     assert earliest >= (date.today() - timedelta(days=60)).isoformat()
     assert latest <= date.today().isoformat()
+
+
+def test_create_user_returns_id(db):
+    user_id = create_user("Test", "test@example.com", "hash123")
+    assert isinstance(user_id, int)
+    assert user_id > 0
+
+
+def test_create_user_hashes_password(db):
+    create_user("Test", "test2@example.com", "already-hashed")
+    row = db.execute("SELECT password_hash FROM users WHERE email = ?", ("test2@example.com",)).fetchone()
+    assert row["password_hash"] == "already-hashed"
+
+
+def test_create_user_duplicate_raises(db):
+    create_user("Test", "dup@example.com", "hash1")
+    with pytest.raises(sqlite3.IntegrityError):
+        create_user("Test", "dup@example.com", "hash2")
